@@ -1,0 +1,307 @@
+openapi: 3.0.3
+info:
+  title: API de Evaluación de Riesgo Crediticio - Mutual del Litoral
+  description: Contrato que debe cumplir la API construida en el Trabajo Práctico Integrador. Los endpoints,
+    nombres de campos y formatos de respuesta deben respetarse tal cual. Qué variables usa el modelo,
+    cómo se validan los datos de entrada y cómo se decide APROBAR / REVISAR / RECHAZAR lo define cada
+    grupo y debe justificarse en el informe.
+  version: 1.0.0
+servers:
+- url: http://localhost:8000
+  description: Ejecución local
+paths:
+  /health:
+    get:
+      summary: Verifica que la API está activa
+      operationId: health
+      responses:
+        '200':
+          description: API activa
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - status
+                properties:
+                  status:
+                    type: string
+                    example: ok
+  /modelo/info:
+    get:
+      summary: Describe el modelo en producción
+      operationId: modeloInfo
+      responses:
+        '200':
+          description: Información del modelo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModeloInfo'
+  /predict:
+    post:
+      summary: Evalúa una solicitud de préstamo
+      operationId: predict
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Solicitud'
+            example:
+              id_solicitud: 200015
+              edad: 34
+              genero: Femenino
+              situacion_laboral: Monotributista
+              ingreso_mensual: 520000
+              destino_credito: Mejoras del hogar
+              monto_solicitado: 900000
+              cuotas: 12
+              score_buro: null
+              canal_origen: Web
+      responses:
+        '200':
+          description: Predicción realizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Prediccion'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /predict/batch:
+    post:
+      summary: Evalúa varias solicitudes en una sola llamada (máximo 100)
+      operationId: predictBatch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - solicitudes
+              properties:
+                solicitudes:
+                  type: array
+                  minItems: 1
+                  maxItems: 100
+                  items:
+                    $ref: '#/components/schemas/Solicitud'
+      responses:
+        '200':
+          description: Predicciones realizadas, en el mismo orden que la entrada
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - resultados
+                properties:
+                  resultados:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Prediccion'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+components:
+  schemas:
+    Solicitud:
+      type: object
+      required:
+      - id_solicitud
+      description: 'Una solicitud de préstamo con las mismas columnas del archivo de datos (excepto la
+        variable a predecir). Solo id_solicitud es obligatorio: cada grupo decide qué campos usa, cómo
+        valida lo que recibe y cómo trata los datos ausentes.'
+      properties:
+        id_solicitud:
+          type: integer
+          description: Identificador de la solicitud (trazabilidad)
+          example: 200015
+        dni:
+          type: string
+          nullable: true
+        nombre_apellido:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        fecha_solicitud:
+          type: string
+          nullable: true
+        edad:
+          type: integer
+          nullable: true
+        genero:
+          type: string
+          nullable: true
+        estado_civil:
+          type: string
+          nullable: true
+        localidad:
+          type: string
+          nullable: true
+        nivel_educativo:
+          type: string
+          nullable: true
+        situacion_laboral:
+          type: string
+          nullable: true
+        antiguedad_laboral_meses:
+          type: integer
+          nullable: true
+        ingreso_mensual:
+          type: number
+          nullable: true
+        cant_dependientes:
+          type: integer
+          nullable: true
+        tipo_vivienda:
+          type: string
+          nullable: true
+        destino_credito:
+          type: string
+          nullable: true
+        monto_solicitado:
+          type: number
+          nullable: true
+        cuotas:
+          type: integer
+          nullable: true
+        score_buro:
+          type: number
+          nullable: true
+        cant_prestamos_previos:
+          type: integer
+          nullable: true
+        max_dias_atraso_previo:
+          type: number
+          nullable: true
+        deuda_vigente_sistema:
+          type: number
+          nullable: true
+        canal_origen:
+          type: string
+          nullable: true
+        cant_gestiones_cobranza:
+          type: integer
+          nullable: true
+    FactorPrincipal:
+      type: object
+      required:
+      - variable
+      - efecto
+      properties:
+        variable:
+          type: string
+        efecto:
+          type: string
+          enum:
+          - aumenta_riesgo
+          - reduce_riesgo
+    FactoresPrincipales:
+      type: array
+      minItems: 2
+      maxItems: 5
+      items:
+        $ref: '#/components/schemas/FactorPrincipal'
+    Prediccion:
+      type: object
+      required:
+      - id_solicitud
+      - probabilidad_mora
+      - decision_sugerida
+      - version_modelo
+      properties:
+        id_solicitud:
+          type: integer
+          example: 200015
+        probabilidad_mora:
+          type: number
+          minimum: 0
+          maximum: 1
+          example: 0.27
+        decision_sugerida:
+          type: string
+          enum:
+          - APROBAR
+          - REVISAR
+          - RECHAZAR
+        version_modelo:
+          type: string
+          example: 1.0.0
+
+    ModeloInfo:
+      type: object
+      required:
+      - version
+      - tipo_modelo
+      - metodologia
+      - fecha_entrenamiento
+      - metricas_validacion
+      - factores_principales
+      properties:
+        version:
+          type: string
+          example: 1.0.0
+        tipo_modelo:
+          type: string
+          description: Algoritmo elegido
+        metodologia:
+          type: string
+          example: CRISP-DM
+        fecha_entrenamiento:
+          type: string
+          format: date
+        metricas_validacion:
+          type: object
+          required:
+          - recall
+          - precision
+          properties:
+            recall:
+              type: number
+            precision:
+              type: number
+            auc:
+              type: number
+        factores_principales:
+          $ref: '#/components/schemas/FactoresPrincipales'
+    Error:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: string
+        detalle:
+          type: array
+          items: {}
+  responses:
+    Error400:
+      description: JSON mal formado, lote vacío o con más de 100 solicitudes
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error422:
+      description: Tipos incorrectos o valores fuera de rango o inválidos, según las validaciones que
+        defina cada grupo
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error500:
+      description: Falla interna
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

@@ -1,0 +1,84 @@
+{
+  "solicitudes": [
+    {
+      "id_solicitud": 200001,
+      "edad": 45,
+      "nivel_educativo": "Universitario",
+      "situacion_laboral": "Autónomo",
+      "antiguedad_laboral_meses": 120,
+      "ingreso_mensual": 1800000,
+      "cant_dependientes": 1,
+      "tipo_vivienda": "Propia",
+      "destino_credito": "Vehículo",
+      "monto_solicitado": 1200000,
+      "cuotas": 24,
+      "score_buro": 820,
+      "cant_prestamos_previos": 2,
+      "max_dias_atraso_previo": 0,
+      "deuda_vigente_sistema": 150000,
+      "canal_origen": "Sucursal"
+    },
+    {
+      "id_solicitud": 200015,
+      "edad": 34,
+      "genero": "Femenino",
+      "situacion_laboral": "Monotributista",
+      "ingreso_mensual": 520000,
+      "destino_credito": "Mejoras del hogar",
+      "monto_solicitado": 900000,
+      "cuotas": 12,
+      "score_buro": null,
+      "canal_origen": "Web"
+    },
+    {
+      "id_solicitud": 200022,
+      "edad": 23,
+      "nivel_educativo": "Secundario",
+      "situacion_laboral": "Desempleado",
+      "antiguedad_laboral_meses": 0,
+      "ingreso_mensual": 250000,
+      "cant_dependientes": 3,
+      "tipo_vivienda": "Alquilada",
+      "destino_credito": "Cancelación de deudas",
+      "monto_solicitado": 2400000,
+      "cuotas": 12,
+      "score_buro": 290,
+      "cant_prestamos_previos": 4,
+      "max_dias_atraso_previo": 75,
+      "deuda_vigente_sistema": 1600000,
+      "canal_origen": "App"
+    },
+    {
+      "id_solicitud": 200033,
+      "edad": 52,
+      "situacion_laboral": "Jubilado/Pensionado",
+      "ingreso_mensual": null,
+      "monto_solicitado": 600000,
+      "cuotas": 18,
+      "score_buro": 710,
+      "tipo_vivienda": "Propia"
+    },
+    {
+      "id_solicitud": 200044
+    },
+    {
+      "id_solicitud": 200055,
+      "dni": "00000000",
+      "nombre_apellido": "Solicitante Prueba",
+      "email": "prueba@ejemplo.invalid",
+      "fecha_solicitud": "2026-12-04",
+      "edad": 38,
+      "genero": "Masculino",
+      "estado_civil": "Soltero",
+      "localidad": "San José",
+      "situacion_laboral": "Informal",
+      "ingreso_mensual": 420000,
+      "monto_solicitado": 1100000,
+      "cuotas": 12,
+      "score_buro": 510,
+      "deuda_vigente_sistema": 400000,
+      "cant_gestiones_cobranza": 8,
+      "canal_origen": "Comercio adherido"
+    }
+  ]
+}
