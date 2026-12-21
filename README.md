@@ -30,16 +30,15 @@ Frente a una cartera histórica con **12,30% de morosidad** y criterios subjetiv
 ## Arquitectura del Flujo de Inferencia
 
 ```mermaid
-flowchart LR
-    A["Solicitud JSON<br/>(Sucursal / Web / App)"] --> B["Validación Pydantic v2<br/>(app/schemas.py)"]
-    B --> C["Descarte de PII,<br/>sensibles y leakage"]
-    C --> D["Limpieza determinista<br/>+ FeatureEngineer"]
-    D --> E["Preprocesamiento<br/>(Mediana / RobustScaler / OHE)"]
-    E --> F["Regresión Logística<br/>+ Calibración Sigmoide"]
-    F --> G{"Política de umbrales<br/>(0,12 / 0,25)"}
-    G -->|"< 0,12"| H["APROBAR"]
-    G -->|"0,12 a 0,25"| I["REVISAR"]
-    G -->|">= 0,25"| J["RECHAZAR"]
+flowchart TD
+    A["Solicitud JSON (Sucursal, Web o App)"] --> B["Validación Pydantic v2 y descarte de PII, sensibles y leakage"]
+    B --> C["Limpieza determinista e ingeniería de ratios financieros"]
+    C --> D["Preprocesamiento: Mediana, RobustScaler y OneHotEncoder"]
+    D --> E["Regresión Logística + Calibración Sigmoide (Platt)"]
+    E --> F{"Política de doble umbral"}
+    F -->|"Prob. menor a 0,12"| G["APROBAR"]
+    F -->|"Prob. de 0,12 a 0,25"| H["REVISAR"]
+    F -->|"Prob. desde 0,25"| I["RECHAZAR"]
 ```
 
 ---
